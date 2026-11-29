@@ -2,6 +2,7 @@ import { useMutation, useQuery } from "@apollo/client/react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import Checklist from "../components/Checklist";
+import LoadingState from "../components/LoadingState";
 import AdditionalInfoForm from "../components/AdditionalInfoForm";
 import { formatReleaseDate } from "../utils/formatReleaseDate";
 
@@ -33,11 +34,7 @@ export default function ReleaseDetailsPage() {
   });
 
   if (releaseLoading) {
-    return (
-      <section className="flex min-h-60 items-center justify-center">
-        <span className="loading loading-spinner loading-lg" />
-      </section>
-    );
+    return <LoadingState />;
   }
 
   if (releaseError) {
@@ -135,7 +132,7 @@ export default function ReleaseDetailsPage() {
             <div className="mb-2 flex items-center justify-between">
               <span className="font-mono font-medium">Progress</span>
 
-              <span className="text-sm text-base-content/70">
+              <span className="font-mono text-sm font-medium tabular-nums text-base-content/70">
                 {release.completedStepsCount}/{release.totalSteps} completed
               </span>
             </div>

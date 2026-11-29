@@ -1,17 +1,14 @@
 import { useQuery } from "@apollo/client/react";
 
 import ReleaseCard from "../components/ReleaseCard";
+import LoadingState from "../components/LoadingState";
 import { GET_RELEASES } from "../graphql/queries";
 
 export default function ReleasesPage() {
   const { data, loading, error } = useQuery(GET_RELEASES);
 
   if (loading) {
-    return (
-      <section className="flex min-h-60 items-center justify-center">
-        <span className="loading loading-spinner loading-lg" />
-      </section>
-    );
+    return <LoadingState />;
   }
 
   if (error) {
