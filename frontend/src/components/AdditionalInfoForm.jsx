@@ -114,7 +114,7 @@ export default function AdditionalInfoForm({ release }) {
       </form>
       {saveMessage &&
         createPortal(
-          <div className="pointer-events-none fixed bottom-5 right-5 z-100 max-w-[calc(100vw-2rem)]">
+          <div className="pointer-events-none fixed bottom-5 left-5 z-100 max-w-[calc(100vw-2rem)]">
             <div
               role="status"
               aria-live="polite"

@@ -231,3 +231,8 @@ textarea:focus-visible {
   outline: 1px solid rgb(139 211 221 / 55%);
   outline-offset: 1px;
 }
+
+/* Loading message heading */
+.loading-state-title {
+  font-family: var(--font-mono);
+}

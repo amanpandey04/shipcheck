@@ -10,14 +10,18 @@ export default function LoadingState() {
         <span className="loading loading-spinner loading-lg text-secondary" aria-hidden="true" />
       </div>
 
-      <h3 className="font-mono text-xl font-bold text-base-content">
-        Waking up the release engine...
+      <h3 className="loading-state-title text-xl font-bold text-base-content">
+        🤖 Jarvis is negotiating with the backend...
       </h3>
 
-      <p className="font-mono mt-2 max-w-md text-sm leading-relaxed text-base-content/70">
-        The first load can take a little longer, sometimes close to a minute. Keep this tab open
-        while it loads.
-      </p>
+      <div className="mt-2 max-w-md space-y-2">
+        <p className="font-mono font-bold text-sm leading-relaxed text-base-content/70">
+          The server seems to have taken an unscheduled nap.
+        </p>
+        <p className="font-mono font-bold text-sm leading-relaxed text-base-content/70">
+          Give it a minute to wake up.
+        </p>
+      </div>
     </section>
   );
 }
