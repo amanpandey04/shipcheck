@@ -10,11 +10,11 @@ export default function LoadingState() {
         <span className="loading loading-spinner loading-lg text-secondary" aria-hidden="true" />
       </div>
 
-      <h3 className="font-display text-xl font-bold text-base-content">
+      <h3 className="font-mono text-xl font-bold text-base-content">
         Waking up the release engine...
       </h3>
 
-      <p className="mt-2 max-w-md text-sm leading-relaxed text-base-content/70">
+      <p className="font-mono mt-2 max-w-md text-sm leading-relaxed text-base-content/70">
         The first load can take a little longer, sometimes close to a minute. Keep this tab open
         while it loads.
       </p>
