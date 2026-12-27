@@ -10,16 +10,16 @@ export default function LoadingState() {
         <span className="loading loading-spinner loading-lg text-secondary" aria-hidden="true" />
       </div>
 
-      <h3 className="loading-state-title text-xl font-bold text-base-content">
-        🤖 Jarvis is negotiating with the backend...
-      </h3>
+      <h4 className="loading-state-title text-xl font-bold text-base-content">
+        Roses are red, I forgot how to rhyme...
+      </h4>
 
       <div className="mt-2 max-w-md space-y-2">
         <p className="font-mono font-bold text-sm leading-relaxed text-base-content/70">
-          The server seems to have taken an unscheduled nap.
+          The server takes a minute.
         </p>
         <p className="font-mono font-bold text-sm leading-relaxed text-base-content/70">
-          Give it a minute to wake up.
+          Give it some time.
         </p>
       </div>
     </section>

@@ -72,7 +72,7 @@ export default function AdditionalInfoForm({ release }) {
 
           <textarea
             name="additionalInfo"
-            className="textarea textarea-bordered mt-2 min-h-32 w-full border-base-300 bg-base-200 text-base-content placeholder:text-base-content/50 focus:border-[#8bd3dd] focus:ring-0"
+            className="textarea textarea-bordered font-mono mt-2 min-h-32 w-full border-base-300 bg-base-200 text-base-content placeholder:text-base-content/50 focus:border-[#8bd3dd] focus:ring-0"
             value={additionalInfo}
             onChange={(event) => {
               setAdditionalInfo(event.target.value);
