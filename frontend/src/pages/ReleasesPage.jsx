@@ -26,12 +26,8 @@ export default function ReleasesPage() {
   return (
     <section className="space-y-6">
       <div>
-        <p className="text-sm font-medium uppercase tracking-wide text-primary">
-          Release Checklist
-        </p>
-
         <h1 className="mt-1 text-3xl text-primary font-bold tracking-tight sm:text-4xl">
-          Releases
+          All Releases
         </h1>
 
         <p className="mt-2 max-w-2xl text-base-content/70">

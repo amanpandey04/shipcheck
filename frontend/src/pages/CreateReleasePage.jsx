@@ -87,7 +87,7 @@ export default function CreateReleasePage() {
           </label>
 
           <label className="form-control w-full">
-            <span className="mb-2 block font-medium">Date:</span>
+            <span className="mb-2 block font-medium">Due Date:</span>
 
             <input
               type="date"
@@ -102,7 +102,7 @@ export default function CreateReleasePage() {
             <span className="mb-2 block font-medium">Additional Information:</span>
 
             <textarea
-              className="textarea textarea-bordered mt-2 min-h-36 w-full border-base-300 bg-base-200 text-base-content placeholder:text-base-content/50 focus:border-[#8bd3dd] focus:ring-0"
+              className="textarea textarea-bordered font-mono mt-2 min-h-36 w-full border-base-300 bg-base-200 text-base-content placeholder:text-base-content/50 focus:border-[#8bd3dd] focus:ring-0"
               placeholder="Optional notes about this release..."
               value={additionalInfo}
               onChange={(event) => setAdditionalInfo(event.target.value)}
