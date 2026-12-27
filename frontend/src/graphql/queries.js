@@ -6,15 +6,9 @@ export const GET_RELEASES = gql`
       id
       name
       date
-      additionalInfo
       status
       completedStepsCount
       totalSteps
-      steps {
-        id
-        label
-        completed
-      }
     }
   }
 `;

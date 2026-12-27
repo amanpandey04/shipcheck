@@ -56,37 +56,43 @@ export async function createRelease({ name, date, additionalInfo }) {
 export async function setStepCompletion({ releaseId, stepId, completed }) {
   validateStepId(stepId);
 
-  const release = await prisma.release.findUnique({
-    where: {
-      id: releaseId,
-    },
-  });
+  return prisma.$transaction(async (tx) => {
+    // Lock this release row until the transaction finishes.
+    const [release] = await tx.$queryRaw`
+      SELECT "completedStepIds"
+      FROM "Release"
+      WHERE "id" = ${releaseId}
+      FOR UPDATE
+    `;
 
-  if (!release) {
-    throw new Error("Release not found.");
-  }
+    if (!release) {
+      throw new Error("Release not found.");
+    }
 
-  const completedStepIds = new Set(release.completedStepIds);
+    // Read the latest committed checklist state.
+    const completedStepIds = new Set(release.completedStepIds);
 
-  if (completed) {
-    completedStepIds.add(stepId);
-  } else {
-    completedStepIds.delete(stepId);
-  }
+    if (completed) {
+      completedStepIds.add(stepId);
+    } else {
+      completedStepIds.delete(stepId);
+    }
 
-  const orderedCompletedStepIds = RELEASE_STEPS.filter((step) => completedStepIds.has(step.id)).map(
-    (step) => step.id,
-  );
+    // Preserve the predefined checklist order.
+    const orderedCompletedStepIds = RELEASE_STEPS.filter((step) =>
+      completedStepIds.has(step.id),
+    ).map((step) => step.id);
 
-  return prisma.release.update({
-    where: {
-      id: releaseId,
-    },
-    data: {
-      completedStepIds: {
-        set: orderedCompletedStepIds,
+    return tx.release.update({
+      where: {
+        id: releaseId,
       },
-    },
+      data: {
+        completedStepIds: {
+          set: orderedCompletedStepIds,
+        },
+      },
+    });
   });
 }
 

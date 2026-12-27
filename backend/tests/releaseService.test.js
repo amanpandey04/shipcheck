@@ -1,7 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+const { tx, transactionMock } = vi.hoisted(() => {
+  const tx = {
+    $queryRaw: vi.fn(),
+    release: {
+      update: vi.fn(),
+    },
+  };
+
+  return {
+    tx,
+    transactionMock: vi.fn(),
+  };
+});
+
 vi.mock("../src/db/prisma.js", () => ({
   prisma: {
+    $transaction: transactionMock,
     release: {
       findMany: vi.fn(),
       findUnique: vi.fn(),
@@ -33,6 +48,16 @@ const sampleRelease = {
 
 beforeEach(() => {
   vi.resetAllMocks();
+
+  transactionMock.mockImplementation(async (callback) => callback(tx));
+
+  tx.$queryRaw.mockResolvedValue([
+    {
+      completedStepIds: [],
+    },
+  ]);
+
+  tx.release.update.mockResolvedValue(sampleRelease);
 
   prisma.release.findMany.mockResolvedValue([]);
   prisma.release.findUnique.mockResolvedValue(null);
@@ -135,14 +160,23 @@ describe("createRelease", () => {
 });
 
 describe("setStepCompletion", () => {
+  function expectReleaseRowLock(releaseId) {
+    const [query, parameter] = tx.$queryRaw.mock.calls[0];
+
+    expect(query.join(" ")).toContain('SELECT "completedStepIds"');
+    expect(query.join(" ")).toContain("FOR UPDATE");
+    expect(parameter).toBe(releaseId);
+  }
+
   it("marks a step complete and keeps completed IDs in checklist order", async () => {
     const firstStep = RELEASE_STEPS[0];
     const secondStep = RELEASE_STEPS[1];
 
-    prisma.release.findUnique.mockResolvedValue({
-      ...sampleRelease,
-      completedStepIds: [secondStep.id],
-    });
+    tx.$queryRaw.mockResolvedValue([
+      {
+        completedStepIds: [secondStep.id],
+      },
+    ]);
 
     const expectedCompletedIds = RELEASE_STEPS.filter((step) =>
       [firstStep.id, secondStep.id].includes(step.id),
@@ -154,7 +188,11 @@ describe("setStepCompletion", () => {
       completed: true,
     });
 
-    expect(prisma.release.update).toHaveBeenCalledWith({
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+
+    expectReleaseRowLock("release-123");
+
+    expect(tx.release.update).toHaveBeenCalledWith({
       where: { id: "release-123" },
       data: {
         completedStepIds: {
@@ -162,16 +200,21 @@ describe("setStepCompletion", () => {
         },
       },
     });
+
+    expect(tx.$queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      tx.release.update.mock.invocationCallOrder[0],
+    );
   });
 
   it("removes a step when it is marked incomplete", async () => {
     const firstStep = RELEASE_STEPS[0];
     const secondStep = RELEASE_STEPS[1];
 
-    prisma.release.findUnique.mockResolvedValue({
-      ...sampleRelease,
-      completedStepIds: [firstStep.id, secondStep.id],
-    });
+    tx.$queryRaw.mockResolvedValue([
+      {
+        completedStepIds: [firstStep.id, secondStep.id],
+      },
+    ]);
 
     await setStepCompletion({
       releaseId: "release-123",
@@ -179,7 +222,34 @@ describe("setStepCompletion", () => {
       completed: false,
     });
 
-    expect(prisma.release.update).toHaveBeenCalledWith({
+    expectReleaseRowLock("release-123");
+
+    expect(tx.release.update).toHaveBeenCalledWith({
+      where: { id: "release-123" },
+      data: {
+        completedStepIds: {
+          set: [firstStep.id],
+        },
+      },
+    });
+  });
+
+  it("does not duplicate a step that is already complete", async () => {
+    const firstStep = RELEASE_STEPS[0];
+
+    tx.$queryRaw.mockResolvedValue([
+      {
+        completedStepIds: [firstStep.id],
+      },
+    ]);
+
+    await setStepCompletion({
+      releaseId: "release-123",
+      stepId: firstStep.id,
+      completed: true,
+    });
+
+    expect(tx.release.update).toHaveBeenCalledWith({
       where: { id: "release-123" },
       data: {
         completedStepIds: {
@@ -198,11 +268,14 @@ describe("setStepCompletion", () => {
       }),
     ).rejects.toThrow("Invalid release step: invalid-step");
 
-    expect(prisma.release.findUnique).not.toHaveBeenCalled();
-    expect(prisma.release.update).not.toHaveBeenCalled();
+    expect(prisma.$transaction).not.toHaveBeenCalled();
+    expect(tx.$queryRaw).not.toHaveBeenCalled();
+    expect(tx.release.update).not.toHaveBeenCalled();
   });
 
   it("rejects completion updates for a missing release", async () => {
+    tx.$queryRaw.mockResolvedValue([]);
+
     await expect(
       setStepCompletion({
         releaseId: "missing-release",
@@ -211,7 +284,8 @@ describe("setStepCompletion", () => {
       }),
     ).rejects.toThrow("Release not found.");
 
-    expect(prisma.release.update).not.toHaveBeenCalled();
+    expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+    expect(tx.release.update).not.toHaveBeenCalled();
   });
 });
 
